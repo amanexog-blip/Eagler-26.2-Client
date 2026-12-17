@@ -40,7 +40,7 @@ public final class ModsListSender {
                     List<String> kinds = null;
                     for (ModPackage pkg : loaded) {
                         if (pkg.manifest.id.equals(manifest.id)) {
-                            kinds = pkg.kinds();
+                            kinds = pkg.kinds;
                             break;
                         }
                     }
@@ -50,7 +50,7 @@ public final class ModsListSender {
                     List<String> kinds = null;
                     for (ModPackage pkg : loaded) {
                         if (pkg.manifest.id.equals(manifest.id)) {
-                            kinds = pkg.kinds();
+                            kinds = pkg.kinds;
                             break;
                         }
                     }

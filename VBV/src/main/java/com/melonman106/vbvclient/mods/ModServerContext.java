@@ -64,7 +64,7 @@ public final class ModServerContext {
         for (ModPackage pkg : ModBootstrap.loaded()) {
             if (pkg.manifest.id.equals(modId)) {
                 manifest = pkg.manifest;
-                kinds = pkg.kinds();
+                kinds = pkg.kinds;
                 break;
             }
         }

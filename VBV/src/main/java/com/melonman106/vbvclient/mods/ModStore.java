@@ -490,7 +490,7 @@ public final class ModStore {
                 break;
             }
         }
-        return pkg != null ? ModServers.defaultFor(pkg.kinds(), manifest.multiplayer) : ModServers.defaultFor(manifest.multiplayer);
+        return pkg != null ? ModServers.defaultFor(pkg.kinds, manifest.multiplayer) : ModServers.defaultFor(manifest.multiplayer);
     }
 
     public boolean setServerRule(String id, ModServers.Rule rule) {

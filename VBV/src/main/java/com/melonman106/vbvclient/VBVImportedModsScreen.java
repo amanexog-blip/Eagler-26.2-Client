@@ -169,7 +169,7 @@ public final class VBVImportedModsScreen extends Screen {
             if (mod.pkg() != null) {
                 ModServers.Rule stored = store.storedServerRule(mod.id());
                 ModPackage pkg = mod.pkg();
-                lines.addAll(ModView.serverLines(stored != null ? stored : ModServers.defaultFor(pkg.kinds(), pkg.manifest.multiplayer), stored != null));
+                lines.addAll(ModView.serverLines(stored != null ? stored : ModServers.defaultFor(pkg.kinds, pkg.manifest.multiplayer), stored != null));
             }
             ModBootstrap.Report report = ModBootstrap.reports().get(mod.id());
             if (report != null && !report.failures.isEmpty()) {

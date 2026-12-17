@@ -23,12 +23,12 @@ public final class ModServers {
     /** Content kinds that require server-side support (registration, sync, or execution). */
     private static final Set<String> SERVER_DEPENDENT_KINDS = Set.of(
         "item", "block", "entity", "effect", "potion", "crop",
-        "projectile", "tool", "armor", "spawn", "worldgen", "server", "loot"
+        "projectile", "tool", "armor", "spawn", "worldgen", "server", "loot", "recipe"
     );
 
     /** Content kinds that are purely client-side and work without server support. */
     private static final Set<String> CLIENT_ONLY_KINDS = Set.of(
-        "hud", "render", "model", "button", "interop", "event", "tag", "recipe"
+        "hud", "render", "model", "button", "interop", "event", "tag"
     );
 
     /** A mod's rule. {@code servers} is only used when {@code mode} is LISTED; the addresses are already normalised. */

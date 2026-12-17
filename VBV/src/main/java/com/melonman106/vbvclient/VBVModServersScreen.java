@@ -60,7 +60,7 @@ public final class VBVModServersScreen extends Screen {
     private void loadRule() {
         ModServers.Rule stored = store.storedServerRule(pkg.manifest.id);
         custom = stored != null;
-        rule = stored != null ? stored : ModServers.defaultFor(pkg.kinds(), pkg.manifest.multiplayer);
+        rule = stored != null ? stored : ModServers.defaultFor(pkg.kinds, pkg.manifest.multiplayer);
     }
 
     private void buildEntries() {
