@@ -482,7 +482,15 @@ public final class ModStore {
     /** The rule that applies to a mod: the player's, or else the author's multiplayer setting. */
     public ModServers.Rule serverRule(ModManifest manifest) {
         ModServers.Rule stored = storedServerRule(manifest.id);
-        return stored != null ? stored : ModServers.defaultFor(manifest.multiplayer);
+        if (stored != null) return stored;
+        ModPackage pkg = null;
+        for (Installed mod : installed()) {
+            if (mod.pkg() != null && mod.pkg().manifest.id.equals(manifest.id)) {
+                pkg = mod.pkg();
+                break;
+            }
+        }
+        return pkg != null ? ModServers.defaultFor(pkg.kinds(), manifest.multiplayer) : ModServers.defaultFor(manifest.multiplayer);
     }
 
     public boolean setServerRule(String id, ModServers.Rule rule) {

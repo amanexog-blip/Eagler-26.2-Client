@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Where a mod may be used: a per-mod rule (not in multiplayer, on every server, or only on the servers the player
@@ -18,6 +19,17 @@ public final class ModServers {
 
     public static final int MAX_SERVERS = 64;
     public static final int MAX_ADDRESS = 200;
+
+    /** Content kinds that require server-side support (registration, sync, or execution). */
+    private static final Set<String> SERVER_DEPENDENT_KINDS = Set.of(
+        "item", "block", "entity", "effect", "potion", "crop",
+        "projectile", "tool", "armor", "spawn", "worldgen", "server", "loot"
+    );
+
+    /** Content kinds that are purely client-side and work without server support. */
+    private static final Set<String> CLIENT_ONLY_KINDS = Set.of(
+        "hud", "render", "model", "button", "interop", "event", "tag", "recipe"
+    );
 
     /** A mod's rule. {@code servers} is only used when {@code mode} is LISTED; the addresses are already normalised. */
     public record Rule(Mode mode, List<String> servers) {
@@ -54,6 +66,31 @@ public final class ModServers {
     /** What a mod gets until the player changes it: the author's multiplayer setting. */
     public static Rule defaultFor(boolean authorMultiplayer) {
         return authorMultiplayer ? Rule.all() : Rule.off();
+    }
+
+    /**
+     * What a mod gets until the player changes it, based on its actual content kinds.
+     * Mods that only provide client-side content (HUD, render, model, buttons, etc.) are allowed on all servers
+     * even when the author didn't explicitly set "multiplayer": true, because they don't need server support.
+     */
+    public static Rule defaultFor(List<String> kinds, boolean authorMultiplayer) {
+        if (authorMultiplayer) return Rule.all();
+        if (kinds == null || kinds.isEmpty()) return Rule.off();
+        // Client-side only: all kinds are client-only, none are server-dependent
+        boolean hasServerDependent = false;
+        boolean hasAnyKind = false;
+        for (String kind : kinds) {
+            hasAnyKind = true;
+            if (SERVER_DEPENDENT_KINDS.contains(kind)) {
+                hasServerDependent = true;
+                break;
+            }
+        }
+        if (hasAnyKind && !hasServerDependent) {
+            // Only client-side kinds present - allow on all servers
+            return Rule.all();
+        }
+        return Rule.off();
     }
 
     /**

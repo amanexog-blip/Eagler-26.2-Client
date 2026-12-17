@@ -36,9 +36,25 @@ public final class ModsListSender {
             enabled::contains,
             manifest -> {
                 try {
-                    return store != null ? store.serverRule(manifest) : ModServers.defaultFor(manifest.multiplayer);
+                    // Find the package to get its kinds for client-side-only detection
+                    List<String> kinds = null;
+                    for (ModPackage pkg : loaded) {
+                        if (pkg.manifest.id.equals(manifest.id)) {
+                            kinds = pkg.kinds();
+                            break;
+                        }
+                    }
+                    return store != null ? store.serverRule(manifest) : ModServers.defaultFor(kinds, manifest.multiplayer);
                 } catch (Throwable t) {
-                    return ModServers.defaultFor(manifest.multiplayer);
+                    // Find the package to get its kinds for client-side-only detection
+                    List<String> kinds = null;
+                    for (ModPackage pkg : loaded) {
+                        if (pkg.manifest.id.equals(manifest.id)) {
+                            kinds = pkg.kinds();
+                            break;
+                        }
+                    }
+                    return ModServers.defaultFor(kinds, manifest.multiplayer);
                 }
             });
         return ModsList.build(input);

@@ -168,7 +168,8 @@ public final class VBVImportedModsScreen extends Screen {
                 mod.pkg() != null && store.commandsAllowed(mod.pkg()), ModBootstrap.commandsApplied(mod.id())));
             if (mod.pkg() != null) {
                 ModServers.Rule stored = store.storedServerRule(mod.id());
-                lines.addAll(ModView.serverLines(stored != null ? stored : ModServers.defaultFor(mod.pkg().manifest.multiplayer), stored != null));
+                ModPackage pkg = mod.pkg();
+                lines.addAll(ModView.serverLines(stored != null ? stored : ModServers.defaultFor(pkg.kinds(), pkg.manifest.multiplayer), stored != null));
             }
             ModBootstrap.Report report = ModBootstrap.reports().get(mod.id());
             if (report != null && !report.failures.isEmpty()) {
@@ -426,7 +427,7 @@ public final class VBVImportedModsScreen extends Screen {
         confirmRemoveId = null;
         confirmAllowId = null;
         confirmReload = false;
-        VBVNav.open(new VBVModServersScreen(this, store, mod.pkg().manifest));
+        VBVNav.open(new VBVModServersScreen(this, store, mod.pkg()));
     }
 
     private void toggleSelected() {

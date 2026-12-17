@@ -1,6 +1,7 @@
 package com.melonman106.vbvclient.mods;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
@@ -59,20 +60,22 @@ public final class ModServerContext {
 
     private static boolean compute(String modId, String address) {
         ModManifest manifest = null;
+        List<String> kinds = null;
         for (ModPackage pkg : ModBootstrap.loaded()) {
             if (pkg.manifest.id.equals(modId)) {
                 manifest = pkg.manifest;
+                kinds = pkg.kinds();
                 break;
             }
         }
         if (manifest == null) return true;
         try {
             ModStore store = ModPlatform.store();
-            ModServers.Rule rule = store != null ? store.serverRule(manifest) : ModServers.defaultFor(manifest.multiplayer);
+            ModServers.Rule rule = store != null ? store.serverRule(manifest) : ModServers.defaultFor(kinds, manifest.multiplayer);
             return ModServers.allowed(rule, address);
         } catch (Throwable t) {
             // Storage trouble: fall back to what the author allowed rather than hiding or showing everything.
-            return ModServers.allowed(ModServers.defaultFor(manifest.multiplayer), address);
+            return ModServers.allowed(ModServers.defaultFor(kinds, manifest.multiplayer), address);
         }
     }
 }

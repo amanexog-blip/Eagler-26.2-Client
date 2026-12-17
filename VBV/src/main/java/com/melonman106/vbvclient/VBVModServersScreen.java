@@ -1,6 +1,7 @@
 package com.melonman106.vbvclient;
 
 import com.melonman106.vbvclient.mods.ModManifest;
+import com.melonman106.vbvclient.mods.ModPackage;
 import com.melonman106.vbvclient.mods.ModServerContext;
 import com.melonman106.vbvclient.mods.ModServers;
 import com.melonman106.vbvclient.mods.ModStore;
@@ -32,7 +33,7 @@ public final class VBVModServersScreen extends Screen {
 
     private final Screen parent;
     private final ModStore store;
-    private final ModManifest manifest;
+    private final ModPackage pkg;
 
     private ModServers.Rule rule;
     private boolean custom;
@@ -46,20 +47,20 @@ public final class VBVModServersScreen extends Screen {
     private int listTop;
     private int rowsPerPage = 1;
 
-    public VBVModServersScreen(Screen parent, ModStore store, ModManifest manifest) {
-        super(Component.literal("Servers for " + manifest.name));
+    public VBVModServersScreen(Screen parent, ModStore store, ModPackage pkg) {
+        super(Component.literal("Servers for " + pkg.manifest.name));
         this.parent = parent;
         this.store = store;
-        this.manifest = manifest;
+        this.pkg = pkg;
         loadRule();
     }
 
     // ---- data ----
 
     private void loadRule() {
-        ModServers.Rule stored = store.storedServerRule(manifest.id);
+        ModServers.Rule stored = store.storedServerRule(pkg.manifest.id);
         custom = stored != null;
-        rule = stored != null ? stored : ModServers.defaultFor(manifest.multiplayer);
+        rule = stored != null ? stored : ModServers.defaultFor(pkg.kinds(), pkg.manifest.multiplayer);
     }
 
     private void buildEntries() {
@@ -100,7 +101,7 @@ public final class VBVModServersScreen extends Screen {
 
     private void save(ModServers.Rule next) {
         if (next.equals(rule) && custom) return;
-        if (!store.setServerRule(manifest.id, next)) {
+        if (!store.setServerRule(pkg.manifest.id, next)) {
             message = "The change could not be saved (browser storage may be full or blocked).";
             messageIsError = true;
             return;
@@ -152,7 +153,7 @@ public final class VBVModServersScreen extends Screen {
     }
 
     private void useAuthorSetting() {
-        if (!store.clearServerRule(manifest.id)) {
+        if (!store.clearServerRule(pkg.manifest.id)) {
             message = "The change could not be saved (browser storage may be full or blocked).";
             messageIsError = true;
             return;
@@ -242,7 +243,7 @@ public final class VBVModServersScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int panelW = Math.min(360, width - 16);
         int left = (width - panelW) / 2;
-        String title = fit("Servers for " + manifest.name, panelW);
+        String title = fit("Servers for " + pkg.manifest.name, panelW);
         graphics.text(font, title, width / 2 - font.width(title) / 2, 8, WHITE, true);
         String line = ModServers.describe(rule) + (custom ? " (your setting)" : " (the author's setting)");
         graphics.text(font, fit(line, panelW), left, 24, rule.mode() == ModServers.Mode.LISTED && rule.servers().isEmpty() ? WARN : GOOD, false);
